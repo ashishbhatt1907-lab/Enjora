@@ -1,0 +1,670 @@
+.enjora-shell {
+  min-height: 100vh;
+  background: var(--eds-bg);
+  color: var(--eds-w1);
+}
+
+.enjora-shell .feature-page {
+  min-height: calc(100vh - 60px);
+  padding: 112px 24px 88px;
+  background:
+    radial-gradient(ellipse at 76% 0, var(--eds-o-bg), transparent 34rem),
+    var(--eds-bg);
+}
+
+.enjora-shell .feature-container {
+  width: min(100%, 1160px);
+}
+
+.enjora-shell .narrow-container {
+  max-width: 800px;
+}
+
+.enjora-shell .feature-page h1,
+.enjora-shell .onboarding-complete h1 {
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+}
+
+.enjora-shell .discover-heading,
+.enjora-shell .page-heading {
+  margin: 0 0 30px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--eds-line);
+}
+
+.enjora-shell .discover-heading h1 {
+  letter-spacing: -0.055em;
+}
+
+.enjora-shell .discover-heading > div > p:not(.eyebrow),
+.enjora-shell .page-heading > p:not(.eyebrow) {
+  max-width: 640px;
+  font-size: 13px;
+}
+
+.enjora-shell .activity-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 1px;
+  border: 1px solid var(--eds-line);
+  background: var(--eds-line);
+}
+
+.enjora-shell .activity-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.enjora-shell .activity-card:hover {
+  box-shadow: none;
+}
+
+.enjora-shell .joined-activity-item {
+  min-width: 0;
+  background: var(--eds-surface);
+}
+
+.enjora-shell .joined-activity-state {
+  margin: 0;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--eds-line);
+  color: var(--eds-o);
+  font-family: var(--eds-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.enjora-shell .activity-card-art {
+  min-height: 190px;
+  padding: 16px;
+}
+
+.enjora-shell .activity-card-content {
+  padding: 19px;
+}
+
+.enjora-shell .activity-card h2 {
+  font-size: 17px;
+  font-weight: 450;
+  letter-spacing: -0.035em;
+}
+
+.enjora-shell .activity-summary {
+  min-height: 0;
+  font-size: 12px;
+}
+
+.enjora-shell .activity-cover-editor,
+.enjora-shell .activity-form,
+.enjora-shell .profile-form,
+.enjora-shell .onboarding-card,
+.enjora-shell .profile-preview-card,
+.enjora-shell .activity-detail-aside {
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.enjora-shell .activity-cover-editor {
+  padding: 18px;
+  background: var(--eds-surface-2);
+}
+
+.enjora-shell .activity-cover-preview {
+  min-height: 220px;
+  border-radius: 2px;
+}
+
+.enjora-shell .activity-form,
+.enjora-shell .profile-form,
+.enjora-shell .onboarding-card {
+  padding: clamp(18px, 3vw, 30px);
+}
+
+.enjora-shell .activity-form {
+  gap: 22px;
+}
+
+.enjora-shell .activity-form .form-section-divider {
+  padding-top: 24px;
+}
+
+.enjora-shell .activity-detail-layout {
+  gap: clamp(24px, 5vw, 64px);
+}
+
+.enjora-shell .activity-detail-art {
+  min-height: clamp(220px, 36vw, 440px);
+  border-radius: 2px;
+}
+
+.enjora-shell .activity-detail-main h1 {
+  font-size: clamp(36px, 5vw, 60px);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+}
+
+.enjora-shell .activity-detail-aside {
+  position: sticky;
+  top: 96px;
+  padding: 22px;
+}
+
+.enjora-shell .my-activity-card {
+  border-radius: 2px;
+}
+
+.enjora-shell .my-activity-title h2 {
+  font-weight: 450;
+  letter-spacing: -0.03em;
+}
+
+.enjora-shell .profile-layout {
+  align-items: start;
+  gap: 22px;
+}
+
+.enjora-shell .profile-preview-card {
+  position: sticky;
+  top: 96px;
+}
+
+.enjora-shell .profile-avatar,
+.enjora-shell .profile-section-icon,
+.enjora-shell .interest-option {
+  border-radius: 2px;
+}
+
+.enjora-shell .empty-state {
+  min-height: 300px;
+  border-radius: 2px;
+}
+
+.enjora-shell .settings-form {
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--eds-line);
+  background: var(--eds-line);
+}
+
+.enjora-shell .settings-panel {
+  padding: clamp(20px, 4vw, 30px);
+  background: var(--eds-surface);
+}
+
+.enjora-shell .settings-panel h2 {
+  margin: 0 0 20px;
+  font-size: 19px;
+  font-weight: 450;
+  letter-spacing: -0.035em;
+}
+
+.enjora-shell .settings-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.enjora-shell .settings-choice {
+  min-width: 120px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--eds-line);
+  background: var(--eds-surface-2);
+  color: var(--eds-w2);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.enjora-shell .settings-choice input,
+.enjora-shell .settings-toggle input {
+  accent-color: var(--eds-o);
+}
+
+.enjora-shell .settings-help,
+.enjora-shell .settings-status {
+  color: var(--eds-g1);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.enjora-shell .settings-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 0;
+  border-top: 1px solid var(--eds-line-soft);
+  cursor: pointer;
+}
+
+.enjora-shell .settings-toggle span {
+  display: grid;
+  gap: 5px;
+}
+
+.enjora-shell .settings-toggle strong {
+  color: var(--eds-w2);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.enjora-shell .settings-toggle small {
+  color: var(--eds-g1);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.enjora-shell .settings-actions,
+.enjora-shell .notification-heading-actions,
+.enjora-shell .notifications-toolbar,
+.enjora-shell .notification-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.enjora-shell .settings-actions {
+  justify-content: space-between;
+  padding-top: 18px;
+}
+
+.enjora-shell .settings-error {
+  border-style: solid;
+}
+
+.enjora-shell .notifications-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.enjora-shell .notifications-heading h1 {
+  margin: 0;
+}
+
+.enjora-shell .notification-heading-actions {
+  flex: 0 0 auto;
+}
+
+.enjora-shell .icon-action {
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--eds-line);
+  background: var(--eds-surface);
+  color: var(--eds-w2);
+  cursor: pointer;
+}
+
+.enjora-shell .icon-action:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.enjora-shell .notifications-toolbar {
+  justify-content: flex-end;
+  margin: 0 0 12px;
+}
+
+.enjora-shell .text-button,
+.enjora-shell .notification-actions button,
+.enjora-shell .notification-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--eds-w2);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.enjora-shell .text-button:hover,
+.enjora-shell .notification-actions button:hover,
+.enjora-shell .notification-actions a:hover {
+  color: var(--eds-o);
+}
+
+.enjora-shell .text-button:disabled,
+.enjora-shell .notification-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.enjora-shell .notification-list {
+  display: grid;
+  border: 1px solid var(--eds-line);
+}
+
+.enjora-shell .notification-item {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: 15px;
+  padding: 20px;
+  border-bottom: 1px solid var(--eds-line);
+  background: var(--eds-surface);
+}
+
+.enjora-shell .notification-item:last-child {
+  border-bottom: 0;
+}
+
+.enjora-shell .notification-item--unread {
+  background: var(--eds-hover);
+}
+
+.enjora-shell .notification-indicator {
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.enjora-shell .notification-item--unread .notification-indicator {
+  background: var(--eds-o);
+}
+
+.enjora-shell .notification-copy {
+  min-width: 0;
+}
+
+.enjora-shell .notification-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.enjora-shell .notification-title-row h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.enjora-shell .notification-title-row time {
+  flex: 0 0 auto;
+  color: var(--eds-g1);
+  font-size: 10px;
+}
+
+.enjora-shell .notification-copy > p,
+.enjora-shell .notification-error p {
+  color: var(--eds-g1);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.enjora-shell .notification-actions {
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.enjora-shell .notification-error p {
+  margin: 0;
+}
+
+.enjora-shell .notification-error p + p {
+  margin-top: 6px;
+}
+
+.enjora-shell .form-feedback {
+  line-height: 1.6;
+}
+
+.enjora-shell .coming-soon {
+  min-height: calc(100vh - 150px);
+  padding-top: 140px;
+}
+
+.enjora-shell .eds-nav {
+  top: 12px;
+  right: auto;
+  left: 50%;
+  width: min(1200px, calc(100% - 32px));
+  height: 56px;
+  transform: translateX(-50%);
+  border: 1px solid var(--eds-line);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--eds-bg) 92%, transparent);
+  box-shadow: var(--eds-shadow-lg);
+}
+
+.enjora-shell .eds-nav__inner {
+  max-width: none;
+  padding: 0 16px;
+}
+
+.enjora-shell .eds-nav__links {
+  height: 100%;
+}
+
+.enjora-shell .eds-nav__utility {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--eds-line);
+  color: var(--eds-g1);
+  text-decoration: none;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.enjora-shell .eds-nav__utility:hover,
+.enjora-shell .eds-nav__utility--active {
+  background: var(--eds-btn-bg);
+  color: var(--eds-w1);
+}
+
+.enjora-shell .eds-nav__mobile-menu {
+  top: calc(100% + 7px);
+  overflow: hidden;
+  border: 1px solid var(--eds-line);
+  border-radius: 2px;
+  box-shadow: var(--eds-shadow-lg);
+}
+
+.enjora-shell .eds-footer {
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.enjora-shell .eds-grain::after {
+  opacity: 0.018;
+}
+
+.ap-root {
+  background: var(--eds-bg);
+  color: var(--eds-w1);
+}
+
+.ap-blob--1,
+.ap-blob--2,
+.ap-blob--3 {
+  background: radial-gradient(circle, rgba(230, 230, 230, 0.2), transparent 70%);
+  opacity: 0.12;
+}
+
+.ap-grid {
+  background-image:
+    linear-gradient(var(--eds-line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--eds-line-soft) 1px, transparent 1px);
+  opacity: 0.55;
+}
+
+.ap-wrap {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--eds-line), var(--eds-shadow-lg);
+}
+
+.ap-card {
+  background: var(--eds-surface);
+  border-right-color: var(--eds-line);
+}
+
+.ap-card__title {
+  font-weight: 400;
+  letter-spacing: -0.055em;
+}
+
+.ap-pill,
+.ap-field__label,
+.ap-stat strong {
+  font-family: var(--eds-font-mono);
+}
+
+.ap-field__input {
+  border-radius: 2px;
+  background: var(--eds-input-bg);
+  border-color: var(--eds-line);
+}
+
+.ap-submit {
+  border-radius: 2px;
+  background: var(--eds-o);
+  color: #000;
+}
+
+.ap-submit:hover:not(:disabled) {
+  background: var(--eds-o-hover);
+}
+
+.ap-google {
+  border-radius: 2px;
+}
+
+.ap-side {
+  background: var(--eds-surface-2);
+}
+
+.ap-side__glow {
+  opacity: 0.25;
+  filter: grayscale(1);
+}
+
+.ap-side__copy h2 {
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+
+.ap-stat strong {
+  background: none;
+  color: var(--eds-w1);
+  -webkit-text-fill-color: currentColor;
+}
+
+.ap-theme-toggle,
+.ap-tag {
+  border-radius: 2px;
+}
+
+html[data-theme='light'] .ap-root {
+  background:
+    radial-gradient(ellipse at 76% 0, var(--eds-o-bg), transparent 34rem),
+    var(--eds-bg);
+}
+
+html[data-theme='light'] .ap-blob--1,
+html[data-theme='light'] .ap-blob--2,
+html[data-theme='light'] .ap-blob--3 {
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.12), transparent 70%);
+}
+
+html[data-theme='light'] .ap-card {
+  background: var(--eds-surface);
+  border-color: var(--eds-line);
+}
+
+html[data-theme='light'] .ap-side {
+  background: var(--eds-surface-2);
+}
+
+html[data-theme='light'] .ap-submit {
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .enjora-shell .activity-detail-aside,
+  .enjora-shell .profile-preview-card {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .enjora-shell .feature-page {
+    padding: 100px 18px 64px;
+  }
+
+  .enjora-shell .eds-nav__inner {
+    padding: 0 12px;
+  }
+
+  .enjora-shell .activity-card-art {
+    min-height: 170px;
+  }
+
+  .enjora-shell .activity-detail-layout {
+    gap: 24px;
+  }
+
+  .enjora-shell .notifications-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .enjora-shell .feature-page {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .enjora-shell .activity-form,
+  .enjora-shell .profile-form,
+  .enjora-shell .onboarding-card {
+    padding: 18px 14px;
+  }
+
+  .enjora-shell .activity-detail-aside {
+    padding: 18px;
+  }
+
+  .enjora-shell .notification-item {
+    padding: 16px 12px;
+  }
+
+  .enjora-shell .notification-title-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .enjora-shell .settings-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enjora-shell *,
+  .enjora-shell *::before,
+  .enjora-shell *::after,
+  .ap-root *,
+  .ap-root *::before,
+  .ap-root *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
