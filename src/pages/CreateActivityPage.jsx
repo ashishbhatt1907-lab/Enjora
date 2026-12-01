@@ -88,6 +88,7 @@ function CreateActivityPage() {
   const [error, setError] = useState('')
   const [accountWarning, setAccountWarning] = useState('')
   const [coverFeatureAvailable, setCoverFeatureAvailable] = useState(null)
+  const [coverChecking, setCoverChecking] = useState(false)
   const [coverImagePath, setCoverImagePath] = useState(null)
   const [coverImageUrl, setCoverImageUrl] = useState(null)
   const [selectedCoverFile, setSelectedCoverFile] = useState(null)
@@ -224,6 +225,24 @@ function CreateActivityPage() {
   function handleUndoRemoveCover() {
     setRemoveCover(false)
     setCoverError('')
+  }
+
+  async function handleRecheckCoverSetup() {
+    setCoverChecking(true)
+    setCoverError('')
+    try {
+      const available = await getActivityCoverAvailability()
+      setCoverFeatureAvailable(available)
+    } catch (requestError) {
+      setCoverFeatureAvailable(false)
+      setCoverError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Photo upload availability could not be checked.',
+      )
+    } finally {
+      setCoverChecking(false)
+    }
   }
 
   async function handleSubmit(event) {
@@ -413,11 +432,23 @@ function CreateActivityPage() {
                 <small>JPG, PNG or WebP · up to 5 MB</small>
               </div>
               {coverFeatureAvailable === false && (
-                <p className="activity-cover-migration-note" role="note">
-                  Photo uploads are not configured yet. Activity creation remains
-                  available; review and apply the activity cover migration to
-                  enable uploads.
-                </p>
+                <div className="activity-cover-migration-help" role="note">
+                  <p className="activity-cover-migration-note">
+                    Supabase is missing the activity cover setup. Review and apply
+                    <code>20261205000000_activity_cover_images.sql</code> after
+                    membership migrations 03–04, then apply
+                    <code>20261207000000_restrict_inactive_activity_covers.sql</code>.
+                    Click below to recheck without losing this form.
+                  </p>
+                  <button
+                    className="button button-light button-small"
+                    disabled={coverChecking}
+                    onClick={handleRecheckCoverSetup}
+                    type="button"
+                  >
+                    {coverChecking ? 'Checking…' : 'Check setup again'}
+                  </button>
+                </div>
               )}
               {coverError && (
                 <p className="form-feedback form-feedback-error" role="alert">

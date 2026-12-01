@@ -1101,6 +1101,20 @@
   line-height: 1.6;
 }
 
+.activity-cover-migration-help {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.activity-cover-migration-note code {
+  display: inline-block;
+  margin: 0 3px;
+  color: var(--color-ink);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
 .activity-detail-main > .activity-cover-migration-note {
   margin: 12px 0 22px;
 }
