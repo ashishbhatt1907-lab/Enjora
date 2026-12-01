@@ -51,31 +51,39 @@ frontend. Review and apply them manually, in order, in the Supabase SQL Editor:
 4. [`20261204000000_harden_activity_visibility.sql`](./supabase/migrations/20261204000000_harden_activity_visibility.sql)
    keeps host-hidden activities out of membership summaries, blocks joining
    them, and prevents approving requests for hidden, cancelled, or past plans.
-5. [`20261205000000_activity_cover_images.sql`](./supabase/migrations/20261205000000_activity_cover_images.sql)
+5. [`20261204000100_refresh_activity_membership_api.sql`](./supabase/migrations/20261204000100_refresh_activity_membership_api.sql)
+   verifies that the activity membership table and RPCs already exist, confirms
+   RLS and authenticated execution grants remain enabled, then asks PostgREST
+   to reload its schema cache. It does not create or alter application data,
+   tables, policies, or permissions; apply it after the membership and
+   visibility migrations.
+6. [`20261205000000_activity_cover_images.sql`](./supabase/migrations/20261205000000_activity_cover_images.sql)
    adds an optional activity cover path, a private Storage bucket with public
    activity and accepted-member reads plus host-only writes, and includes
    the cover path in the sanitized public activity feed. Review and apply this
    migration manually before deploying the matching cover-image frontend.
-6. [`20261206000000_restrict_inactive_activity_details.sql`](./supabase/migrations/20261206000000_restrict_inactive_activity_details.sql)
+7. [`20261206000000_restrict_inactive_activity_details.sql`](./supabase/migrations/20261206000000_restrict_inactive_activity_details.sql)
    restricts accepted participants' private meeting and member-list access to
    currently published activities with visible hosts; hosts retain access to
    manage their own activity records.
-7. [`20261207000000_restrict_inactive_activity_covers.sql`](./supabase/migrations/20261207000000_restrict_inactive_activity_covers.sql)
+8. [`20261207000000_restrict_inactive_activity_covers.sql`](./supabase/migrations/20261207000000_restrict_inactive_activity_covers.sql)
    restricts accepted participants' cover-image access to currently published
    activities with visible hosts. Hosts retain access to their own covers.
-   Apply this after migrations 5 and 6; it is not applied automatically.
-8. [`20261208000000_user_settings_notifications.sql`](./supabase/migrations/20261208000000_user_settings_notifications.sql)
+   Apply this after migrations 6 and 7; it is not applied automatically.
+9. [`20261208000000_user_settings_notifications.sql`](./supabase/migrations/20261208000000_user_settings_notifications.sql)
    adds per-user theme and notification preferences plus private in-app
    notifications for join requests, membership changes, and activity updates.
    Notification rows are created only by database triggers and are visible
-   only to their recipient. Apply this last, after migrations 1 through 7,
+   only to their recipient. Apply this last, after migrations 1 through 8,
    before using Settings or Notifications.
 
 Activity creation sends `meeting_details` explicitly, including `null` when
 the field is blank, so migration 2 must be applied before creating or editing
 activities with this frontend version. Joining and member-management features
-also require migrations 3 and 4. Activity cover upload and rendering require
-migrations 5 and 7. Settings and in-app notifications require migration 8.
+require migrations 3 and 4; apply migration 5 afterward to refresh PostgREST's
+cache if membership RPCs are missing from its schema cache.
+Activity cover upload and rendering require migrations 6 and 8. Settings and
+in-app notifications require migration 9.
 No migration is run from the browser application.
 
 In Supabase Authentication settings:

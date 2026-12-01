@@ -151,7 +151,7 @@ export function LandingPageFrame({
       if (event.source !== frameRef.current?.contentWindow) return;
       const payload = event.data as { type?: string; to?: string } | null;
       if (payload?.type !== "enjora:navigate" || typeof payload.to !== "string") return;
-      if (!payload.to.startsWith("/")) return;
+      if (!payload.to.startsWith("/") || payload.to.startsWith("//")) return;
       if (onNavigate) {
         onNavigate(payload.to);
       } else {
@@ -162,6 +162,32 @@ export function LandingPageFrame({
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
   }, [onNavigate]);
+
+  useEffect(() => {
+    if (!ready || srcDoc) return undefined;
+
+    const frameDocument = frameRef.current?.contentDocument;
+    if (!frameDocument) return undefined;
+
+    function handleFrameNavigation(event: MouseEvent) {
+      const target = event.target as Element | null;
+      const link = target?.closest('a[data-route], button[data-route]');
+      const path = link?.getAttribute("data-route");
+      if (!path || !path.startsWith("/") || path.startsWith("//")) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      if (onNavigate) {
+        onNavigate(path);
+      } else {
+        window.location.assign(path);
+      }
+    }
+
+    frameDocument.addEventListener("click", handleFrameNavigation, true);
+    return () =>
+      frameDocument.removeEventListener("click", handleFrameNavigation, true);
+  }, [onNavigate, ready, srcDoc]);
 
   return (
     <div

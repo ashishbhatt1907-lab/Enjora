@@ -12,6 +12,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import ActivityArtwork from '../components/ActivityArtwork.jsx'
 import {
+  getActivityErrorMessage,
   getActivity,
   getActivityMeetingDetails,
   getPublicActivity,
@@ -126,9 +127,10 @@ function ActivityDetailsPage() {
       )
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : 'Your activity request could not be updated.',
+        getActivityErrorMessage(
+          requestError,
+          'Your activity request could not be updated.',
+        ),
       )
     } finally {
       setSavingMembership(false)

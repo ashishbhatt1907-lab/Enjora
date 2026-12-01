@@ -35,6 +35,27 @@ function requireSupabase() {
   return supabaseClient
 }
 
+export function getActivityErrorMessage(error, fallback) {
+  let message = ''
+  let code = ''
+
+  if (error instanceof Error) {
+    message = error.message
+    code = typeof error.code === 'string' ? error.code : ''
+  } else if (error && typeof error === 'object') {
+    message = typeof error.message === 'string' ? error.message : ''
+    code = typeof error.code === 'string' ? error.code : ''
+  }
+
+  if (!message) return fallback
+  return code && !message.includes(code) ? `${message} [${code}]` : message
+}
+
+function throwActivityError(error, fallback, operation) {
+  console.error(`[${operation}] Supabase error:`, error)
+  throw new Error(getActivityErrorMessage(error, fallback))
+}
+
 function mapActivity(row) {
   const startsAt = new Date(row.starts_at)
   const formattedTime = new Intl.DateTimeFormat('en', {
@@ -113,7 +134,7 @@ async function addActivityCoverPaths(activities) {
         coverImageMigrationRequired: true,
       }))
     }
-    throw error
+    throwActivityError(error, 'Could not load activity cover references.', 'addActivityCoverPaths')
   }
 
   const paths = new Map(
@@ -157,7 +178,9 @@ async function addActivitySummaries(activities) {
     p_activity_ids: activities.map((activity) => activity.id),
   })
 
-  if (error) throw error
+  if (error) {
+    throwActivityError(error, 'Could not load activity membership status.', 'get_activity_summary')
+  }
 
   const summaries = new Map(
     data.map((summary) => [summary.activity_id, summary]),
@@ -272,7 +295,9 @@ export async function getActivity(activityId) {
     .eq('id', activityId)
     .maybeSingle()
 
-  if (error) throw error
+  if (error) {
+    throwActivityError(error, 'Could not load this activity.', 'getActivity')
+  }
   if (!data) return null
 
   const [activity] = await addActivityCoverUrls(
@@ -484,7 +509,9 @@ export async function getActivityMeetingDetails(activityId) {
     { p_activity_id: activityId },
   )
 
-  if (error) throw error
+  if (error) {
+    throwActivityError(error, 'Could not load private meeting details.', 'get_activity_meeting_details')
+  }
   return data
 }
 
@@ -493,7 +520,9 @@ export async function listActivityMembers(activityId) {
     p_activity_id: activityId,
   })
 
-  if (error) throw error
+  if (error) {
+    throwActivityError(error, 'Could not load activity members.', 'list_activity_members')
+  }
   return data.map((member) => ({
     userId: member.user_id,
     fullName: member.full_name,
@@ -510,7 +539,9 @@ export async function requestActivityJoin(activityId) {
     p_activity_id: activityId,
   })
 
-  if (error) throw error
+  if (error) {
+    throwActivityError(error, 'Your activity request could not be sent.', 'request_activity_join')
+  }
   return data
 }
 
@@ -519,7 +550,9 @@ export async function leaveActivity(activityId) {
     p_activity_id: activityId,
   })
 
-  if (error) throw error
+  if (error) {
+    throwActivityError(error, 'Your activity membership could not be updated.', 'leave_activity')
+  }
 }
 
 export async function respondToActivityRequest(activityId, userId, approve) {
@@ -532,6 +565,8 @@ export async function respondToActivityRequest(activityId, userId, approve) {
     },
   )
 
-  if (error) throw error
+  if (error) {
+    throwActivityError(error, 'The join request could not be updated.', 'respond_to_activity_request')
+  }
   return data
 }

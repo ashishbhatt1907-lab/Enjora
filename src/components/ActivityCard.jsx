@@ -16,6 +16,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import ActivityArtwork from './ActivityArtwork.jsx'
 import {
+  getActivityErrorMessage,
   getActivity,
   leaveActivity,
   requestActivityJoin,
@@ -65,9 +66,10 @@ function ActivityCard({ activity, onMembershipChange }) {
       if (updatedActivity) onMembershipChange?.(updatedActivity)
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : 'Your activity request could not be updated.',
+        getActivityErrorMessage(
+          requestError,
+          'Your activity request could not be updated.',
+        ),
       )
     } finally {
       setSubmitting(false)
