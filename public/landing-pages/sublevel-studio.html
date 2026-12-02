@@ -669,7 +669,7 @@ body.machine #topnav,body.machine #layout{display:none}
     </div>
     <div class="right">
       <button class="term arcade metal" id="termstatus" aria-pressed="false" title="Open the machine-readable Enjora index"><span class="led"></span><span class="prompt">member@enjora</span><span class="txt">online</span><span class="cur"></span></button>
-      <a class="icon mail blink arcade metal" href="/login" data-route="/login" aria-label="Sign in to Enjora" title="Sign in to Enjora"><svg viewBox="0 0 20 20"><path d="M10 3a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm0 8.5c3.59 0 6.5 2.02 6.5 4.5v1h-13v-1c0-2.48 2.91-4.5 6.5-4.5Z"/></svg></a>
+      <a class="icon mail blink arcade metal" id="account-link" href="/login" aria-label="Sign in to Enjora" title="Sign in to Enjora"><svg viewBox="0 0 20 20"><path d="M10 3a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm0 8.5c3.59 0 6.5 2.02 6.5 4.5v1h-13v-1c0-2.48 2.91-4.5 6.5-4.5Z"/></svg></a>
       <button class="icon burger arcade metal" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 20 20"><rect x="3" y="5" width="14" height="1.6" rx=".8"/><rect x="3" y="9.2" width="14" height="1.6" rx=".8"/><rect x="3" y="13.4" width="14" height="1.6" rx=".8"/></svg></button>
     </div>
   </div>
@@ -5147,9 +5147,41 @@ window.ThreeUITerrainPlume = { mountTerrainPlume, TERRAIN_PLUME_DEFAULTS, SCENE_
       window.location.assign(to);
     }
   };
+  const accountLink = document.getElementById('account-link');
+  let authPending = window.parent !== window;
+  accountLink?.addEventListener('click', (event) => {
+    if (authPending) event.preventDefault();
+  });
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin || event.source !== window.parent) return;
+    const payload = event.data;
+    if (
+      payload?.type !== 'enjora:auth-state' ||
+      typeof payload.loading !== 'boolean' ||
+      typeof payload.authenticated !== 'boolean'
+    ) return;
+
+    authPending = payload.loading;
+    if (!accountLink) return;
+    if (authPending) {
+      accountLink.removeAttribute('data-route');
+      return;
+    }
+
+    const destination = payload.authenticated ? '/profile' : '/login';
+    const label = payload.authenticated ? 'View your Enjora profile' : 'Sign in to Enjora';
+    accountLink.setAttribute('href', destination);
+    accountLink.setAttribute('data-route', destination);
+    accountLink.setAttribute('aria-label', label);
+    accountLink.setAttribute('title', label);
+  });
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a[data-route], button[data-route]');
     if (!link) return;
+    if (link.id === 'account-link' && authPending) {
+      e.preventDefault();
+      return;
+    }
     const to = link.getAttribute('data-route');
     if (to && window.parent && window.parent !== window) {
       e.preventDefault();
