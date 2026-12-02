@@ -695,6 +695,7 @@
 }
 
 .activity-artwork {
+  position: relative;
   isolation: isolate;
   overflow: hidden;
   background: #22231f;
@@ -731,6 +732,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
 }
 
 .activity-category-icon,
@@ -1053,7 +1055,8 @@
 }
 
 .activity-cover-preview {
-  min-height: 190px;
+  height: clamp(170px, 28vw, 200px);
+  min-height: 0;
   border: 1px solid var(--color-border);
   border-radius: 12px;
 }

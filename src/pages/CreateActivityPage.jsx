@@ -399,7 +399,7 @@ function CreateActivityPage() {
                   className={`button button-light button-small${coverFeatureAvailable === true && !saving ? '' : ' is-disabled'}`}
                 >
                   <Camera size={16} aria-hidden="true" />
-                  {selectedCoverFile || coverImagePath ? 'Choose another photo' : 'Choose a photo'}
+                  {selectedCoverFile || coverImagePath ? 'Change photo' : 'Choose a photo'}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
