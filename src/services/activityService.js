@@ -534,6 +534,110 @@ export async function listActivityMembers(activityId) {
   }))
 }
 
+export async function getActivityChatContext(activityId) {
+  const { data, error } = await requireSupabase().rpc(
+    'get_activity_chat_context',
+    { p_activity_id: activityId },
+  )
+
+  if (error) {
+    throwActivityError(
+      error,
+      'Could not verify access to this activity chat.',
+      'get_activity_chat_context',
+    )
+  }
+  if (!data?.length) throw new Error('This activity chat is not available.')
+
+  const first = data[0]
+  return {
+    id: first.activity_id,
+    title: first.activity_title,
+    hostId: first.host_id,
+    hostName: first.host_name,
+    participants: data.map((member) => ({
+      id: member.participant_id,
+      name: member.participant_name,
+    })),
+  }
+}
+
+export async function listActivityChatMessages(activityId) {
+  const { data, error } = await requireSupabase()
+    .from('activity_chat_messages')
+    .select('id, activity_id, sender_id, message, created_at')
+    .eq('activity_id', activityId)
+    .order('created_at', { ascending: false })
+    .limit(100)
+
+  if (error) {
+    throwActivityError(
+      error,
+      'Could not load activity chat messages.',
+      'listActivityChatMessages',
+    )
+  }
+  return (data ?? []).reverse()
+}
+
+export async function sendActivityChatMessage(activityId, message) {
+  const client = requireSupabase()
+  await getActivityChatContext(activityId)
+
+  const { data, error } = await client
+    .from('activity_chat_messages')
+    .insert({ activity_id: activityId, message })
+    .select('id, activity_id, sender_id, message, created_at')
+    .single()
+
+  if (error) {
+    throwActivityError(
+      error,
+      'Could not send this message.',
+      'sendActivityChatMessage',
+    )
+  }
+  return data
+}
+
+export function subscribeToActivityChat(
+  activityId,
+  { onMessage, onMembershipChange, onStatus },
+) {
+  const chatChannel = requireSupabase()
+    .channel(`activity-chat-${activityId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'activity_chat_messages',
+        filter: `activity_id=eq.${activityId}`,
+      },
+      (payload) => onMessage(payload.new),
+    )
+    .subscribe(onStatus)
+
+  const membershipChannel = requireSupabase()
+    .channel(`activity-chat-membership-${activityId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'activity_members',
+        filter: `activity_id=eq.${activityId}`,
+      },
+      (payload) => onMembershipChange(payload.new),
+    )
+    .subscribe()
+
+  return () => {
+    void requireSupabase().removeChannel(chatChannel)
+    void requireSupabase().removeChannel(membershipChannel)
+  }
+}
+
 export async function requestActivityJoin(activityId) {
   const { data, error } = await requireSupabase().rpc('request_activity_join', {
     p_activity_id: activityId,

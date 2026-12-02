@@ -12,6 +12,7 @@ import './SublevelApp.css'
 
 const AuthCallbackPage = lazy(() => import('./pages/AuthCallbackPage.jsx'))
 const ActivityDetailsPage = lazy(() => import('./pages/ActivityDetailsPage.jsx'))
+const ActivityChatPage = lazy(() => import('./pages/ActivityChatPage.jsx'))
 const AuthPage = lazy(() => import('./pages/AuthPage.jsx'))
 const CreateActivityPage = lazy(() => import('./pages/CreateActivityPage.jsx'))
 const DiscoverPage = lazy(() => import('./pages/DiscoverPage.jsx'))
@@ -112,6 +113,14 @@ function App() {
               }
             />
             <Route path="/activity/:id" element={<ActivityDetailsPage />} />
+            <Route
+              path="/activity/:id/chat"
+              element={
+                <ProtectedRoute>
+                  <ActivityChatPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/create"
               element={

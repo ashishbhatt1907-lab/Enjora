@@ -5,6 +5,7 @@ import {
   Clock3,
   ImagePlus,
   MapPin,
+  MessageCircle,
   UsersRound,
   X,
 } from 'lucide-react'
@@ -399,6 +400,16 @@ function ActivityDetailsPage() {
                 </button>
               </>
             )}
+            {user &&
+              (activity.hostId === user.id || activity.myStatus === 'accepted') && (
+                <Link
+                  className="button button-dark detail-join-button activity-chat-link"
+                  to={`/activity/${activity.id}/chat`}
+                >
+                  <MessageCircle size={16} aria-hidden="true" />
+                  Activity chat
+                </Link>
+              )}
             {feedback && <p className="form-feedback" role="status">{feedback}</p>}
             {error && <p className="form-feedback form-feedback-error" role="alert">{error}</p>}
 
