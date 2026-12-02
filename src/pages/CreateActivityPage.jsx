@@ -57,7 +57,10 @@ function getFormValues(activity) {
     date: localStartsAt.toISOString().slice(0, 10),
     time: localStartsAt.toISOString().slice(11, 16),
     durationMinutes: String(activity.durationMinutes),
-    maxParticipants: String(activity.maxParticipants),
+    maxParticipants:
+      activity.format === 'one_to_one'
+        ? '2'
+        : String(activity.maxParticipants),
     city: activity.city,
     approximateArea: activity.area,
     joinPolicy: activity.joinPolicy,
@@ -187,11 +190,27 @@ function CreateActivityPage() {
 
   function updateField(event) {
     const { name, value } = event.target
-    setForm((currentForm) => ({
-      ...currentForm,
-      [name]: value,
-      ...(name === 'format' && value === 'one_to_one' ? { maxParticipants: '2' } : {}),
-    }))
+    setForm((currentForm) => {
+      const nextForm = { ...currentForm, [name]: value }
+
+      if (name === 'format' && value === 'one_to_one') {
+        nextForm.maxParticipants = '2'
+      } else if (
+        name === 'format' &&
+        value === 'group' &&
+        currentForm.format === 'one_to_one' &&
+        currentForm.maxParticipants === '2'
+      ) {
+        nextForm.maxParticipants = '4'
+      } else if (
+        name === 'maxParticipants' &&
+        currentForm.format === 'one_to_one'
+      ) {
+        nextForm.maxParticipants = '2'
+      }
+
+      return nextForm
+    })
   }
 
   function handleCoverSelect(event) {
@@ -249,6 +268,14 @@ function CreateActivityPage() {
     event.preventDefault()
     if (submissionLock.current) return
     setError('')
+
+    if (
+      form.format === 'one_to_one' &&
+      Number(form.maxParticipants) !== 2
+    ) {
+      setError('One-to-one activities must have exactly 2 participants.')
+      return
+    }
 
     const startsAt = new Date(`${form.date}T${form.time}`)
     if (!Number.isFinite(startsAt.getTime()) || startsAt <= new Date()) {
@@ -528,7 +555,8 @@ function CreateActivityPage() {
               <label className="form-field">
                 <span>Maximum participants</span>
                 <input
-                  max={20}
+                  disabled={form.format === 'one_to_one'}
+                  max={form.format === 'one_to_one' ? 2 : 20}
                   min={2}
                   name="maxParticipants"
                   onChange={updateField}
@@ -536,7 +564,11 @@ function CreateActivityPage() {
                   type="number"
                   value={form.maxParticipants}
                 />
-                <small>Including you. Choose between 2 and 20.</small>
+                <small>
+                  {form.format === 'one_to_one'
+                    ? 'One-to-one activities have exactly 2 participants.'
+                    : 'Including you. Choose between 2 and 20.'}
+                </small>
               </label>
             </div>
 
