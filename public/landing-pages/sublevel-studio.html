@@ -5700,6 +5700,13 @@ window.ThreeUITerrainPlume = { mountTerrainPlume, TERRAIN_PLUME_DEFAULTS, SCENE_
       status.textContent = 'Loading public activities…';
       return;
     }
+    if (payload.status === 'access-required') {
+      status.dataset.state = 'ready';
+      status.textContent = 'Sign in and complete onboarding to explore upcoming activities.';
+      grid.replaceChildren();
+      more.hidden = true;
+      return;
+    }
     if (payload.status === 'error') {
       status.dataset.state = 'error';
       status.textContent = `Activities could not be loaded. ${payload.error || 'Please try again.'}`;

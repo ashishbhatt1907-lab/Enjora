@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useAuth } from '../auth/AuthContext.jsx'
 import { supabaseClient } from '../lib/supabaseClient.js'
 import { listPublicActivities } from '../services/activityService.js'
 
@@ -21,7 +22,13 @@ function toLandingActivity(activity) {
 }
 
 export default function PublicActivities({ frame }) {
+  const { user, loading: authLoading, accountAccess } = useAuth()
+  const eligible = Boolean(
+    user && accountAccess.adultConfirmed && accountAccess.onboardingComplete,
+  )
+  const viewerId = !authLoading && eligible ? user.id : null
   const [activities, setActivities] = useState([])
+  const [activitiesUserId, setActivitiesUserId] = useState(null)
   const [loading, setLoading] = useState(Boolean(supabaseClient))
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(true)
@@ -30,10 +37,20 @@ export default function PublicActivities({ frame }) {
   )
   const activitiesRef = useRef([])
   const loadingRef = useRef(false)
+  const viewerIdRef = useRef(viewerId)
+  const hasCurrentFeed = Boolean(viewerId && activitiesUserId === viewerId)
+  const visibleActivities = useMemo(
+    () => (hasCurrentFeed ? activities : []),
+    [activities, hasCurrentFeed],
+  )
 
   useEffect(() => {
-    activitiesRef.current = activities
-  }, [activities])
+    activitiesRef.current = visibleActivities
+  }, [visibleActivities])
+
+  useLayoutEffect(() => {
+    viewerIdRef.current = viewerId
+  }, [viewerId])
 
   useEffect(() => {
     if (!frame) return undefined
@@ -42,11 +59,21 @@ export default function PublicActivities({ frame }) {
       frame.contentWindow?.postMessage(
         {
           type: 'enjora:public-activities-feed',
-          status: error ? 'error' : loading && activities.length === 0 ? 'loading' : 'ready',
+          status: !supabaseClient
+            ? 'error'
+            : authLoading
+              ? 'loading'
+              : !eligible
+                ? 'access-required'
+                : error
+                  ? 'error'
+                  : loading || !hasCurrentFeed
+                    ? 'loading'
+                    : 'ready',
           error,
-          activities: activities.map(toLandingActivity),
-          hasMore,
-          loadingMore,
+          activities: visibleActivities.map(toLandingActivity),
+          hasMore: hasCurrentFeed && hasMore,
+          loadingMore: hasCurrentFeed && loadingMore,
         },
         window.location.origin,
       )
@@ -67,6 +94,8 @@ export default function PublicActivities({ frame }) {
 
       if (
         event.data?.type !== 'enjora:public-activities-load-more' ||
+        !viewerId ||
+        !hasCurrentFeed ||
         loadingRef.current ||
         !hasMore
       ) return
@@ -74,12 +103,16 @@ export default function PublicActivities({ frame }) {
       loadingRef.current = true
       setLoadingMore(true)
       setError('')
+      const requestUserId = viewerId
       listPublicActivities({ limit: PAGE_SIZE, offset: activitiesRef.current.length })
         .then((page) => {
+          if (viewerIdRef.current !== requestUserId) return
           setActivities((current) => [...current, ...page])
+          setActivitiesUserId(requestUserId)
           setHasMore(page.length === PAGE_SIZE)
         })
         .catch((requestError) => {
+          if (viewerIdRef.current !== requestUserId) return
           console.error('[PublicActivities] Load more failed:', requestError)
           setError(
             requestError instanceof Error
@@ -96,15 +129,25 @@ export default function PublicActivities({ frame }) {
     window.addEventListener('message', handleFrameMessage)
     sendFeed()
     return () => window.removeEventListener('message', handleFrameMessage)
-  }, [activities, error, frame, hasMore, loading, loadingMore])
+  }, [
+    authLoading,
+    eligible,
+    error,
+    frame,
+    hasCurrentFeed,
+    hasMore,
+    loading,
+    loadingMore,
+    visibleActivities,
+    viewerId,
+  ])
 
   useEffect(() => {
-    if (!supabaseClient) {
-      return undefined
-    }
+    if (!supabaseClient || authLoading || !eligible) return undefined
 
     let active = true
     let refreshing = false
+    const requestUserId = user.id
 
     async function refreshFeed() {
       if (refreshing) return
@@ -113,6 +156,7 @@ export default function PublicActivities({ frame }) {
         const page = await listPublicActivities({ limit: PAGE_SIZE, offset: 0 })
         if (active) {
           setActivities(page)
+          setActivitiesUserId(requestUserId)
           setHasMore(page.length === PAGE_SIZE)
           setError('')
         }
@@ -163,7 +207,7 @@ export default function PublicActivities({ frame }) {
       window.removeEventListener('message', handleFeedRefresh)
       void supabaseClient.removeChannel(channel)
     }
-  }, [frame])
+  }, [authLoading, eligible, frame, user?.id])
 
   return null
 }

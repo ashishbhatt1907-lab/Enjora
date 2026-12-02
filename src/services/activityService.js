@@ -4,7 +4,7 @@ const ACTIVITY_COLUMNS = `
   id, host_id, title, description, category, starts_at, duration_minutes,
   city, approximate_area, max_participants, activity_format, join_policy,
   skill_level, status, created_at, updated_at,
-  host:profiles!activities_host_id_fkey!inner(full_name, username, avatar_path, profile_visibility)
+  host:profiles!activities_host_id_fkey(full_name, username, avatar_path)
 `
 
 const ACTIVITY_COVER_BUCKET = 'enjora-activity-covers'
@@ -264,7 +264,6 @@ export async function listActivities({ offset = 0, limit = 24 } = {}) {
     .select(ACTIVITY_COLUMNS, { count: 'exact' })
     .eq('status', 'published')
     .gte('starts_at', new Date().toISOString())
-    .eq('host.profile_visibility', true)
     .order('starts_at', { ascending: true })
     .range(offset, offset + limit - 1)
 
