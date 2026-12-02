@@ -9,6 +9,32 @@ import { supabaseClient, supabaseConfigError } from '../lib/supabaseClient.js'
 
 const AuthContext = createContext(null)
 
+function getAuthRedirectUrl(path) {
+  const configuredSiteUrl = import.meta.env.VITE_SITE_URL?.trim()
+  let redirectOrigin
+
+  try {
+    const siteUrl = new URL(configuredSiteUrl || window.location.origin)
+    if (
+      (siteUrl.protocol !== 'https:' &&
+        siteUrl.hostname !== 'localhost' &&
+        siteUrl.hostname !== '127.0.0.1') ||
+      siteUrl.pathname !== '/' ||
+      siteUrl.search ||
+      siteUrl.hash
+    ) {
+      throw new Error()
+    }
+    redirectOrigin = siteUrl.origin
+  } catch {
+    throw new Error(
+      'VITE_SITE_URL must be an HTTPS site origin without a path, query, or fragment.',
+    )
+  }
+
+  return new URL(path, redirectOrigin).toString()
+}
+
 async function getAccountAccess(userId) {
   const { data, error } = await supabaseClient
     .from('profile_preferences')
@@ -131,7 +157,7 @@ function AuthProvider({ children }) {
           full_name: fullName,
           username,
         },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: getAuthRedirectUrl('/auth/callback'),
       },
     })
 
@@ -155,7 +181,7 @@ function AuthProvider({ children }) {
     if (!supabaseClient) throw new Error(supabaseConfigError)
 
     const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/callback?flow=recovery`,
+      redirectTo: getAuthRedirectUrl('/auth/callback?flow=recovery'),
     })
 
     if (error) throw error
@@ -168,13 +194,16 @@ function AuthProvider({ children }) {
     if (error) throw error
   }
 
-  async function signInWithGoogle() {
+  async function signInWithGoogle(nextPath) {
     if (!supabaseClient) throw new Error(supabaseConfigError)
+
+    const redirectUrl = new URL(getAuthRedirectUrl('/auth/callback'))
+    if (nextPath) redirectUrl.searchParams.set('next', nextPath)
 
     const { data, error } = await supabaseClient.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: redirectUrl.toString(),
       },
     })
 

@@ -121,7 +121,7 @@ function AuthPage() {
     }
     setSubmitting(true)
     try {
-      await signInWithGoogle()
+      await signInWithGoogle(location.state?.from)
     } catch (error) {
       setFeedback(
         error instanceof Error ? error.message : 'Google sign-in could not be started.',

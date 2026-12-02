@@ -88,11 +88,30 @@ No migration is run from the browser application.
 
 In Supabase Authentication settings:
 
-1. Enable email confirmation and add `http://localhost:5173/auth/callback` to
-   the allowed redirect URLs.
-2. To enable Google sign-in, configure the Google OAuth provider and add the
-   deployed callback URLs to both Google and Supabase redirect settings.
-3. Keep production credentials in Vercel environment variables.
+1. Keep email confirmation enabled. Set the Supabase **Site URL** to the
+   public production site origin, and add the callback URLs used by this app
+   under **Redirect URLs** (for example
+   `http://localhost:5173/**` and `https://YOUR_PUBLIC_DOMAIN/**`). The Google
+   callback includes an optional, validated in-app return path, so the allowed
+   URL pattern must include the callback query string.
+2. To enable Google sign-in, enable the Google provider in Supabase and set its
+   client ID and secret there. In Google Cloud, add the Supabase project's
+   `https://YOUR_PROJECT_ID.supabase.co/auth/v1/callback` as an authorized
+   redirect URI. The app callback is a separate URL and must be allowed in
+   Supabase Redirect URLs.
+3. If the Vercel production deployment uses a public custom domain, set
+   `VITE_SITE_URL` to that HTTPS origin in the Vercel **Production**
+   environment, then redeploy. Leave it unset locally. Preview deployments
+   should use their own public origin or an explicitly configured public
+   preview origin.
+4. Ensure the production domain is assigned to the production deployment and
+   is not blocked by Vercel Deployment Protection. Do not use a protected
+   preview/deployment URL as the Supabase Site URL or OAuth callback target.
+5. Configure a production SMTP provider in Supabase for dependable verification
+   email delivery; the built-in email service has delivery and rate limits.
+   Do not put SMTP credentials in this frontend project.
+6. Keep only the Supabase URL and publishable/anon key in Vercel frontend
+   environment variables. Never expose a `service_role` or secret key.
 
 Then run:
 
